@@ -1,4 +1,5 @@
 import { createChatPersistence } from './services/chatPersistence.js';
+import { sendChatResponse } from './services/chatResponse.js';
 import dotenv from 'dotenv';
 dotenv.config(); 
 
@@ -3840,10 +3841,10 @@ app.get('/api/export-dropi', (req, res) => {
     return res.send(csvContent);
 });
 
-app.get('/api/chats', (req, res) => {
+app.get('/api/chats', (req, res, next) => {
     // Para evitar cuellos de botella en Socket.io con bases de datos grandes,
     // el frontend descarga el payload inicial mediante HTTP GET
-    res.json(getOptimizedChatsPayload());
+    sendChatResponse(req, res, getOptimizedChatsPayload()).catch(next);
 });
 app.post('/api/settings', (req, res) => {
     if (req.body.line) {

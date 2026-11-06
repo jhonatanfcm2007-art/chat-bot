@@ -101,7 +101,9 @@ export async function initDB(dataDir) {
         return true;
     } catch (e) {
         console.error('❌ Error fatal en PostgreSQL:', e);
-        return false;
+        // A configured production database is authoritative. Falling back here
+        // starts an empty CRM and splits new messages into a different store.
+        throw new Error('PostgreSQL no disponible: se cancela el arranque para proteger los datos', { cause: e });
     }
 }
 
