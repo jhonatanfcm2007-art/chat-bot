@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:bot": "node server/index.js",
-    "start": "node server/index.js",
+    "dev:bot": "node --max-old-space-size=5120 server/index.js",
+    "start": "node --max-old-space-size=5120 server/index.js",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",

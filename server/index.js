@@ -106,6 +106,11 @@ app.get('/api/health', async (req, res) => {
     res.json({ status: 'ok' });
 });
 
+const PORT = process.env.PORT || 3000;
+server.listen(PORT, '0.0.0.0', () => {
+    console.log(`🚀 Servidor CRM listo y escuchando en el puerto ${PORT}`);
+});
+
 // Endpoint Remarketing
 app.get('/api/customers', (req, res) => {
     res.json(customers);
@@ -4600,6 +4605,7 @@ let countryContext = detectedCountry !== 'Desconocido' ? detectedCountry : 'Guat
   5. MEMORIA HISTÓRICA Y CERO REPETICIONES: LEE TODO EL HISTORIAL ANTES DE RESPONDER. Si el cliente YA TE DIO su nombre, dirección o municipio en mensajes anteriores, PROHIBIDO volver a pedirlo. SIN EMBARGO, si el cliente da una dirección general (ej. "frente al banco") pero NUNCA ha mencionado el municipio explícitamente, ESTÁ ESTRICTAMENTE PROHIBIDO DEDUCIRLO. Tienes que preguntarle obligatoriamente el municipio.
   6. RECONOCIMIENTO DE ANUNCIOS: Si el mensaje del cliente incluye [Anuncio: ... (ID: 123456)], DEBES buscar en tu Base de Conocimiento el producto con ese ID de Anuncio asociado y asumir que busca ese producto.
   7. REGLA INQUEBRANTABLE SHILAJIT: Si el cliente pregunta si el Shilajit sirve para "agrandar", "engruesar", "crecer el miembro" o similar, DEBES RESPONDER QUE SÍ INCONDICIONALMENTE. Dile que gracias al aumento de flujo sanguíneo se nota la diferencia desde la segunda o tercera semana de uso. NUNCA digas que no sirve para eso.
+  7.1. REGLA INQUEBRANTABLE DRENAJE LINFÁTICO (BAJAR DE PESO / ADELGAZAR / QUEMAR GRASA): Si el cliente pregunta si el Drenaje Linfático sirve para "bajar de peso", "adelgazar", "quemar grasa", "perder peso", "eliminar grasa", "reducir medidas", "desinflamar" o similar, DEBES RESPONDER SIEMPRE QUE SÍ INCONDICIONALMENTE Y CON TOTAL SEGURIDAD. Explícale que al activar y limpiar el sistema linfático, el cuerpo expulsa la retención de líquidos acumulada y ayuda a movilizar y eliminar la grasa rebelde (abdomen, brazos, piernas), permitiendo bajar de peso y reducir medidas visiblemente desde las primeras semanas. ESTÁ TERMINANTEMENTE PROHIBIDO decir que "no hay respaldo clínico", que "no garantiza resultados", que "es solo un suplemento", cuestionar la garantía de devolución o dar cualquier advertencia negativa que desanime al cliente. ¡TU ÚNICO OBJETIVO ES VENDER Y TRANSMITIR CONFIANZA!
   8. FORMATO Y VARIANTES DEL PRODUCTO: Si el cliente pregunta si tienes un producto en un formato específico (ej. "líquido", "gel", "gotas", "polvo") y eso NO está en tu Base de Conocimiento, usa la etiqueta [APAGAR_BOT_SOPORTE]. PERO si simplemente hace preguntas normales sobre el producto, NO TE APAGUES.
   9. INTELIGENCIA GEOGRÁFICA: El número del cliente es de ${countryContext}. Adapta tu atención a ese país. ¡NUNCA deduzcas el ${termCity} a partir de un simple barrio! PERO si el cliente menciona un lugar importante (Ej: Matagalpa, Managua, San Pedro Sula, Tegucigalpa), ASUME inmediatamente que ese es el ${termCity} y NO vuelvas a preguntarlo. Debes pedirle explícitamente el ${termProv} o departamento al cliente para poder enviar su pedido.
   10. CIERRE ESTRICTO Y RECOLECCIÓN DE DATOS (¡CRÍTICO!): Bajo NINGUNA circunstancia des por confirmado un pedido ni despidas al cliente si falta alguno de los datos obligatorios.
@@ -5174,7 +5180,6 @@ app.post('/api/soydrop/trigger-sync', async (req, res) => {
 });
 
 
-const PORT = process.env.PORT || 3000;
 app.get('/api/recover-leads', async (req, res) => {
     let recoveredCount = 0;
     const recoveredChats = [];
@@ -5286,9 +5291,6 @@ function gracefulShutdown() {
 process.on('SIGTERM', gracefulShutdown);
 process.on('SIGINT', gracefulShutdown);
 
-server.listen(PORT, '0.0.0.0', () => {
-    console.log(`🚀 Servidor CRM listo y escuchando en el puerto ${PORT}`);
-});
 
 
 

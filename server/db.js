@@ -132,7 +132,7 @@ export async function getDbChats() {
     let lastId = null;
     while (true) {
         const { rows } = await pool.query(
-            'SELECT id, data FROM chats WHERE ($1::varchar IS NULL OR id > $1) ORDER BY id LIMIT 100',
+            'SELECT id, data FROM chats WHERE ($1::varchar IS NULL OR id > $1) ORDER BY id LIMIT 1000',
             [lastId]
         );
         if (rows.length === 0) break;
