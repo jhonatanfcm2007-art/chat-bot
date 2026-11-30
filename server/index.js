@@ -1,3 +1,25 @@
+import v8 from 'v8';
+import { spawn } from 'child_process';
+
+// Garantizar que Node cuente con al menos 4.5 GB de heap para soportar la carga de más de 300.000 chats
+const initialHeapMB = Math.round(v8.getHeapStatistics().heap_size_limit / 1024 / 1024);
+if (initialHeapMB < 4500 && !process.env.CRM_HEAP_ENLARGED) {
+    console.log(`⚠️ [HEAP] Límite de memoria actual: ${initialHeapMB} MB (< 4500 MB). Re-lanzando proceso con --max-old-space-size=5120...`);
+    const child = spawn(process.execPath, ['--max-old-space-size=5120', ...process.argv.slice(1)], {
+        stdio: 'inherit',
+        env: {
+            ...process.env,
+            CRM_HEAP_ENLARGED: '1',
+            NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --max-old-space-size=5120`.trim()
+        }
+    });
+    child.on('exit', (code, signal) => {
+        if (signal) process.kill(process.pid, signal);
+        else process.exit(code ?? 0);
+    });
+    await new Promise(() => {});
+}
+
 import { createChatPersistence } from './services/chatPersistence.js';
 import { sendChatResponse } from './services/chatResponse.js';
 import dotenv from 'dotenv';
@@ -102,8 +124,16 @@ app.get('/api/debug-ad', (req, res) => {
     }
 });
 
+let isDbLoaded = false;
 app.get('/api/health', async (req, res) => {
-    res.json({ status: 'ok' });
+    res.json({ 
+        status: 'ok',
+        dbLoaded: isDbLoaded,
+        chatsCount: Object.keys(chats).length,
+        heapUsedMB: Math.round(process.memoryUsage().heapUsed / 1024 / 1024),
+        heapTotalMB: Math.round(process.memoryUsage().heapTotal / 1024 / 1024),
+        heapLimitMB: Math.round(v8.getHeapStatistics().heap_size_limit / 1024 / 1024)
+    });
 });
 
 const PORT = process.env.PORT || 3000;
@@ -502,6 +532,10 @@ if (isPgEnabled) {
     incidents = await getDbIncidents();
     knowledgeBaseDb = await getDbStore('knowledge_base', []);
     storesDb = await getDbStore('stores', []);
+    isDbLoaded = true;
+    console.log(`✅ [POSTGRESQL] Carga completa finalizada. Chats activos: ${Object.keys(chats).length}. Memoria heap: ${Math.round(process.memoryUsage().heapUsed / 1024 / 1024)} MB`);
+} else {
+    isDbLoaded = true;
 }
 
 function atomicSave(filepath, data) {

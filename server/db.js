@@ -130,6 +130,7 @@ export async function getDbChats() {
     const chats = {};
     // Bound PostgreSQL result buffers while loading the existing history.
     let lastId = null;
+    let count = 0;
     while (true) {
         const { rows } = await pool.query(
             'SELECT id, data FROM chats WHERE ($1::varchar IS NULL OR id > $1) ORDER BY id LIMIT 1000',
@@ -138,7 +139,12 @@ export async function getDbChats() {
         if (rows.length === 0) break;
         for (const row of rows) chats[row.id] = row.data;
         lastId = rows[rows.length - 1].id;
+        count += rows.length;
+        if (count % 50000 === 0) {
+            console.log(`[PostgreSQL] Progreso: ${count} chats cargados en memoria (Heap: ${Math.round(process.memoryUsage().heapUsed / 1024 / 1024)} MB)...`);
+        }
     }
+    console.log(`✅ [PostgreSQL] Finalizada lectura de chats: ${count} chats cargados.`);
     return chats;
 }
 

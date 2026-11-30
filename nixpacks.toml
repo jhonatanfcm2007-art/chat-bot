@@ -1,0 +1,5 @@
+[start]
+cmd = "node --max-old-space-size=5120 server/index.js"
+
+[variables]
+NODE_OPTIONS = "--max-old-space-size=5120"
